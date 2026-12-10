@@ -9,5 +9,4 @@ Ver en línea: https://nikorozo.github.io/pcs4-cartelera/
 
 ## Derechos
 
-© 2026 Vecinos que emprenden · Parque Central Salitre IV. Todos los derechos reservados.
-El diseño, el logo y los textos de este prototipo no pueden copiarse ni usarse sin autorización.
+© 2026 Niko E Rozo E. Todos los derechos reservados.
