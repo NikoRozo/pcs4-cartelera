@@ -221,6 +221,18 @@ main{padding-top:56px}
 .commit{border:0;border-radius:12px;height:50px;font-weight:600;font-size:15px;background:var(--tinta);color:#fff}
 .commit[aria-pressed="true"]{background:var(--musgo)}
 @media (max-width:760px){.culs .ccard{min-height:100%}}
+
+.pcard{border:0;padding:0;background:transparent;position:relative;display:block;border-radius:14px;overflow:hidden;box-shadow:0 2px 6px #0a0a0a14,0 10px 24px #0a0a0a12;transition:transform .2s,box-shadow .2s;width:100%}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 4px 10px #0a0a0a1a,0 16px 32px #0a0a0a1a}
+.pcard img{width:100%;height:auto;display:block;aspect-ratio:1238/1547}
+.pdone{position:absolute;left:10px;top:10px;background:var(--tinta);color:#fff;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px}
+.culs{grid-auto-columns:minmax(230px,1fr)}
+.pview{padding:16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.pview img{width:auto;max-width:100%;max-height:min(68vh,760px);border-radius:12px;box-shadow:0 4px 18px #0a0a0a1f;aspect-ratio:1238/1547}
+.pact{display:flex;gap:10px;width:100%;max-width:520px}.pact .commit{flex:1}
+.pnav{width:50px;height:50px;border-radius:12px;font-size:18px;flex-shrink:0}
+.pcount{font-size:13px;color:var(--gris);text-align:center}
+@media (max-width:760px){.culs .pcard{flex:0 0 66%!important}.pview{padding:12px 12px 20px}.pview img{max-height:60vh}}
 </style>
 </head>
 <body>
@@ -361,8 +373,8 @@ const CUL=[
 ];
 S.cul=new Set(store.get('cul',[]));
 const cic=(c,sz)=>'<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+c.ic+'</svg>';
-const ccard=c=>'<button type="button" class="ccard card'+(S.cul.has(c.id)?' done':'')+'" data-cul="'+c.id+'"><span class="cic">'+cic(c,64)+'</span><span class="cbody"><h3>'+c.t+'</h3><p class="cwhy">'+c.why+'</p></span><span class="cband">'+(S.cul.has(c.id)?'✓ Te haces cargo':'Hazte cargo')+'<b>'+c.act+'</b></span></button>';
-function culDetail(id){const c=CUL.find(x=>x.id===id),i=CUL.indexOf(c)+1,on=S.cul.has(id);openSheet('<div class="poster"><div class="pk">Hagámonos cargo<span>Parque Central Salitre IV · '+i+'/7</span></div><h2 id="dlgTitle">'+c.t+'</h2><div class="pic">'+cic(c,110)+'</div><p class="pwhy">'+c.why+'</p><p class="ptip"><b>Un truco:</b> '+c.tip+'</p><div class="pband"><small>Hazte cargo</small><b>'+c.act+'</b></div><button type="button" class="commit" data-commit="'+id+'" aria-pressed="'+on+'">'+(on?'✓ Me hago cargo':'Me hago cargo')+'</button><div class="pfoot"><b>Todos queremos un mejor conjunto. Todos nos hacemos cargo.</b><span>'+c.ref+'</span></div></div>',true)}
+const ccard=c=>{const i=CUL.indexOf(c)+1,on=S.cul.has(c.id);return '<button type="button" class="pcard card'+(on?' done':'')+'" data-cul="'+c.id+'" aria-label="'+c.t+' Hazte cargo: '+c.act+'"><img src="cul/'+i+'.jpg" alt="" loading="lazy" width="1238" height="1547">'+(on?'<span class="pdone">✓ Te haces cargo</span>':'')+'</button>'};
+function culDetail(id){const c=CUL.find(x=>x.id===id),i=CUL.indexOf(c)+1,on=S.cul.has(id);openSheet('<div class="pview"><h2 id="dlgTitle" class="sr">'+c.t+'</h2><img src="cul/'+i+'.jpg" alt="'+c.t+' '+c.why+' Un truco: '+c.tip+' Hazte cargo: '+c.act+' '+c.ref+'" width="1238" height="1547"><div class="pact"><button type="button" class="commit" data-commit="'+id+'" aria-pressed="'+on+'">'+(on?'✓ Me hago cargo':'Me hago cargo')+'</button><button type="button" class="iconbtn pnav" data-culnav="'+(i===1?7:i-1)+'" aria-label="Anterior">←</button><button type="button" class="iconbtn pnav" data-culnav="'+(i===7?1:i+1)+'" aria-label="Siguiente">→</button></div><p class="pcount">'+i+' de 7 · '+(S.cul.size?'Te haces cargo de '+S.cul.size+' de 7':'Todos queremos un mejor conjunto. Todos nos hacemos cargo.')+'</p></div>',true)}
 function renderCul(){
   const home=S.view==='home'&&!S.cat&&!S.q.trim();
   $('#culSec').hidden=!home;$('#culView').hidden=S.view!=='cultura';$('#gridSec').hidden=S.view==='cultura';
@@ -440,6 +452,7 @@ document.addEventListener('click',e=>{
   if(d.cat!==undefined){S.view='home';S.cat=d.cat===S.cat||d.cat===''?null:d.cat;render();if(t.closest('.foot'))window.scrollTo({top:0,behavior:'smooth'});return}
   if(d.save){const s=S.saved;s.has(d.save)?(s.delete(d.save),toast('Quitado de guardados')):(s.add(d.save),toast('Guardado ♥'));store.set('saved',[...s]);render();return}
   if(d.cul){culDetail(d.cul);return}
+  if(d.culnav){culDetail(CUL[+d.culnav-1].id);return}
   if(d.commit){const id=d.commit;S.cul.has(id)?S.cul.delete(id):(S.cul.add(id),toast('¡Gracias por hacerte cargo!'));store.set('cul',[...S.cul]);render();culDetail(id);return}
   if(d.open){detail(d.open);return}
   if(d.rec){const id=d.rec;if(S.rec.has(id)){S.rec.delete(id)}else{S.rec.add(id);toast('¡Gracias! Tu recomendación ayuda a otros vecinos')}store.set('rec',[...S.rec]);render();detail(id);return}
